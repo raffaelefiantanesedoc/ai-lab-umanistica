@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas AI per Discipline Umanistiche — GitHub &amp; Antigravity Lab</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #fbfaf7;
+      --ink: #1f2421;
+      --muted: #5c6460;
+      --border: #ddd6c9;
+      --accent: #2c4a52;
+      --accent-soft: #e6eff1;
+      --warm: #8c4a27;
+      --warm-soft: #f7ebe4;
+      --green: #2d6a4f;
+      --yellow: #b07d14;
+      --red: #9b2226;
+      --shadow: 0 4px 18px rgba(31, 36, 33, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0.25rem 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .toolbar {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--warm);
+      color: #ffffff;
+      border-color: var(--warm);
+    }
+
+    .btn-primary:hover {
+      background: #733b1e;
+    }
+
+    main {
+      padding: 1.5rem;
+    }
+
+    .presets-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .presets-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 0.35rem;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      background: var(--warm-soft);
+      border-color: var(--warm);
+      color: var(--warm);
+    }
+
+    .canvas-header {
+      margin-bottom: 1rem;
+    }
+
+    .canvas-header h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      color: var(--ink);
+    }
+
+    .canvas-header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      grid-column: span 6;
+    }
+
+    .card.wide {
+      grid-column: span 12;
+    }
+
+    .card.third {
+      grid-column: span 4;
+    }
+
+    @media (max-width: 900px) {
+      .card, .card.third {
+        grid-column: span 12;
+      }
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-title h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+
+    .card-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .card-hint {
+      margin: 0 0 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 115px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--surface-alt);
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media print {
+      header .toolbar, .presets-bar, .actions, footer, .toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      textarea {
+        border: none;
+        background: #ffffff;
+        padding: 0;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <h1>Canvas AI per le Discipline Umanistiche</h1>
+          <p>Strumento visivo per progettare attività didattiche con GitHub e Antigravity</p>
+        </div>
+        <span class="badge">Laboratorio Docenti</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-canvas="didattica">1. AI Didattica Canvas</button>
+          <button class="tab-btn" data-canvas="prompt">2. Prompt Canvas per Umanisti</button>
+          <button class="tab-btn" data-canvas="etica">3. Etica &amp; Valutazione</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="clearBtn">Svuota campi</button>
+          <button class="btn" id="printBtn">Stampa / PDF</button>
+          <button class="btn btn-primary" id="copyMdBtn">Copia come Markdown</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="presets-bar">
+      <span class="presets-label">Carica un esempio dal vivo:</span>
+      <button class="preset-chip" data-preset="empty">Modello vuoto</button>
+      <button class="preset-chip" data-preset="svevo">Letteratura Italiana (Svevo)</button>
+      <button class="preset-chip" data-preset="storia">Storia (Crisi del 1929)</button>
+      <button class="preset-chip" data-preset="lingue">Lingue Straniere (Livello B1)</button>
+    </div>
+
+    <div class="canvas-header">
+      <h2 id="canvasTitle"></h2>
+      <p id="canvasSubtitle"></p>
+    </div>
+
+    <div class="canvas-grid" id="canvasGrid"></div>
+  </main>
+
+  <footer>
+    Repository dimostrativo — Modificabile direttamente in locale o pubblicabile con GitHub Pages.
+  </footer>
+
+  <div class="toast" id="toast">Copiato negli appunti!</div>
+
+  <script>
+    const CANVASES = {
+      didattica: {
+        title: "AI Didattica Canvas",
+        subtitle: "Progettare un'attività in classe mettendo al centro obiettivi disciplinari e pensiero critico.",
+        fields: [
+          { id: "identita", num: "01", label: "Identità dell'attività", hint: "Materia, classe/livello, argomento e durata prevista.", span: "third" },
+          { id: "obiettivo", num: "02", label: "Obiettivo Didattico", hint: "Che cosa devono saper fare o comprendere gli studenti alla fine?", span: "third" },
+          { id: "ai_role", num: "03", label: "Ruolo dell'AI (Supporto)", hint: "Come interviene l'AI? (es. tutor socratico, interlocutore, confronto fonti)", span: "third" },
+          { id: "student_role", num: "04", label: "Ruolo dello Studente (Umano)", hint: "Quale lavoro interpretativo, critico o creativo resta esclusivamente allo studente?", span: "" },
+          { id: "fonti", num: "05", label: "Fonti & Verifica Critica", hint: "Su quali testi certi si lavora e come si smascherano eventuali invenzioni dell'AI?", span: "" },
+          { id: "valutazione", num: "06", label: "Prodotto Finale & Valutazione", hint: "Cosa consegna lo studente e come si valuta il processo oltre al risultato?", span: "wide" }
+        ]
+      },
+      prompt: {
+        title: "Prompt Canvas per Umanisti",
+        subtitle: "Costruire richieste efficaci e sicure per evitare risposte generiche o citazioni inventate.",
+        fields: [
+          { id: "ruolo", num: "01", label: "Ruolo dell'AI", hint: "Chi deve interpretare l'AI? (es. archivista, tutor maieutico, madrelingua B1)", span: "third" },
+          { id: "contesto", num: "02", label: "Contesto & Destinatari", hint: "Età, classe, livello linguistico o bisogni specifici del gruppo.", span: "third" },
+          { id: "formato", num: "03", label: "Stile, Tono e Formato", hint: "Elenco puntato, tabella comparativa, tono dialogico o formale.", span: "third" },
+          { id: "fonte", num: "04", label: "Testo o Fonte di partenza", hint: "Brano, documento storico o testo autentico da fornire sempre all'AI.", span: "" },
+          { id: "compito", num: "05", label: "Compito preciso", hint: "Che cosa deve produrre esattamente l'AI?", span: "" },
+          { id: "vincoli", num: "06", label: "Vincoli & Guardrail (Anti-allucinazioni)", hint: "Cosa NON deve fare? (es. non inventare citazioni, usa solo il testo fornito)", span: "wide" }
+        ]
+      },
+      etica: {
+        title: "Etica & Valutazione Canvas",
+        subtitle: "Definire un patto d'aula trasparente e sereno sull'uso dell'intelligenza artificiale.",
+        fields: [
+          { id: "semaforo", num: "01", label: "Semaforo dell'AI (Verde / Giallo / Rosso)", hint: "Cosa è sempre consentito, cosa va dichiarato e cosa è vietato.", span: "" },
+          { id: "trasparenza", num: "02", label: "Trasparenza & Dichiarazione d'uso", hint: "Come dichiara lo studente l'aiuto ricevuto (es. nota finale + 2 prompt usati)?", span: "" },
+          { id: "criteri", num: "03", label: "Criteri di Valutazione", hint: "Peso della voce personale, della verifica delle fonti e della riflessione sul processo.", span: "" },
+          { id: "inclusione", num: "04", label: "Inclusione & Accessibilità", hint: "Come usare l'AI a supporto di studenti con DSA, BES o fragilità linguistiche.", span: "" }
+        ]
+      }
+    };
+
+    const PRESETS = {
+      svevo: {
+        canvas: "didattica",
+        values: {
+          identita: "Materia: Letteratura Italiana\nClasse: 5ª Liceo\nArgomento: L'inattendibilità del narratore ne 'La coscienza di Zeno' (Italo Svevo)\nDurata: 2 ore in classe",
+          obiettivo: "Riconoscere le strategie narrative con cui Zeno Cosini si autoassolve o si contraddice, distinguendo ciò che il personaggio dichiara da ciò che il testo lascia intendere.",
+          ai_role: "L'AI interpreta il 'Dottor S.' (o un lettore scettico) che pone 3 domande incalzanti allo studente su un breve estratto del capitolo 'Il fumo', senza svelare l'interpretazione.",
+          student_role: "Leggere il testo integrale in classe, sottolineare le contraddizioni di Zeno, rispondere all'AI citando righe precise del romanzo e scrivere un commento critico finale di 15 righe.",
+          fonti: "Fonte unica: l'edizione adottata in classe (incollando il brano nel prompt).\nVerifica: ogni affermazione dell'AI va confermata o smentita con una citazione diretta dal libro. Se l'AI inventa una frase, lo studente la segnala.",
+          valutazione: "Consegna: testo annotato + breve trascrizione del dialogo + commento personale.\nCriteri: 40% pertinenza delle citazioni testuali, 40% capacità di smontare/confermare le ipotesi dell'AI, 20% chiarezza espressiva."
+        }
+      },
+      storia: {
+        canvas: "prompt",
+        values: {
+          ruolo: "Agisci come un archivista e docente di Storia contemporanea esperto nell'analisi critica delle fonti primarie.",
+          contesto: "Classe 5ª Superiore sullo studio del crollo di Wall Street del 1929. Obiettivo: distinguere tra cronaca dell'epoca e analisi storiografica successiva.",
+          formato: "Tabella comparativa in 4 colonne (Aspetto analizzato | Fonte A | Fonte B | Domanda critica) con massimo 4 righe e elenchi puntati brevi.",
+          fonte: "Due brevi articoli di giornale dell'ottobre 1929 forniti direttamente dal docente con data e testata.",
+          compito: "Confronta i due articoli su: tono dell'articolo, cause attribuite alla crisi, destinatari impliciti e parole chiave usate.",
+          vincoli: "Basati esclusivamente sui due estratti forniti. Non aggiungere statistiche o eventi successivi al 1929. Non inventare citazioni tra virgolette: se un dato manca, scrivi 'Non rilevabile dal testo'."
+        }
+      },
+      lingue: {
+        canvas: "etica",
+        values: {
+          semaforo: "VERDE: simulare dialoghi di livello B1 con l'AI, chiedere di semplificare una frase.\nGIALLO: generare una lista di vocaboli utili prima della conversazione (dichiarandolo).\nROSSO: farsi scrivere dall'AI le risposte da copiare durante l'esercizio.",
+          trasparenza: "Alla fine dell'ora di laboratorio (livello B1, 3ª Superiore), lo studente consegna la trascrizione del dialogo evidenziando 3 errori segnalati dall'AI.",
+          criteri: "Non si valuta la perfezione grammaticale del dialogo, ma la capacità dello studente di riconoscere e correggere 3 propri errori spiegando la regola sul quaderno.",
+          inclusione: "Possibilità di regolare la velocità e la semplicità lessicale del partner AI (es. frasi brevi, una domanda per volta) per ridurre l'ansia da prestazione orale/scritta."
+        }
+      }
+    };
+
+    let activeCanvas = "didattica";
+    let state = {
+      didattica: {},
+      prompt: {},
+      etica: {}
+    };
+
+    const canvasTitle = document.getElementById("canvasTitle");
+    const canvasSubtitle = document.getElementById("canvasSubtitle");
+    const canvasGrid = document.getElementById("canvasGrid");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function renderCanvas() {
+      const def = CANVASES[activeCanvas];
+      canvasTitle.textContent = def.title;
+      canvasSubtitle.textContent = def.subtitle;
+      canvasGrid.innerHTML = "";
+
+      def.fields.forEach(field => {
+        const card = document.createElement("div");
+        card.className = "card" + (field.span ? " " + field.span : "");
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "card-title";
+        titleRow.innerHTML = `<h3>${field.label}</h3><span class="card-num">${field.num}</span>`;
+
+        const hint = document.createElement("p");
+        hint.className = "card-hint";
+        hint.textContent = field.hint;
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Scrivi qui durante la demo...";
+        textarea.value = state[activeCanvas][field.id] || "";
+        textarea.addEventListener("input", (e) => {
+          state[activeCanvas][field.id] = e.target.value;
+        });
+
+        card.appendChild(titleRow);
+        card.appendChild(hint);
+        card.appendChild(textarea);
+        canvasGrid.appendChild(card);
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.canvas === activeCanvas);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCanvas = btn.dataset.canvas;
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll(".preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.preset;
+        if (key === "empty") {
+          state[activeCanvas] = {};
+          renderCanvas();
+          showToast("Campi svuotati");
+          return;
+        }
+        const preset = PRESETS[key];
+        activeCanvas = preset.canvas;
+        state[activeCanvas] = { ...preset.values };
+        renderCanvas();
+        showToast("Esempio caricato!");
+      });
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state[activeCanvas] = {};
+      renderCanvas();
+      showToast("Canvas svuotato");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("copyMdBtn").addEventListener("click", async () => {
+      const def = CANVASES[activeCanvas];
+      let md = `# ${def.title}\n\n> ${def.subtitle}\n\n`;
+      def.fields.forEach(f => {
+        const val = (state[activeCanvas][f.id] || "_(da compilare)_").trim();
+        md += `### ${f.num}. ${f.label}\n${val}\n\n`;
+      });
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast("Markdown copiato negli appunti!");
+      } catch {
+        showToast("Impossibile accedere agli appunti");
+      }
+    });
+
+    renderCanvas();
+  </script>
+</body>
+</html>

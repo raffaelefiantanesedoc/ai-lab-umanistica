@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentazione — AI, GitHub e Antigravity per le Discipline Umanistiche</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #fbfaf7;
+      --ink: #1f2421;
+      --muted: #5c6460;
+      --border: #ddd6c9;
+      --accent: #2c4a52;
+      --accent-soft: #e6eff1;
+      --warm: #8c4a27;
+      --warm-soft: #f7ebe4;
+      --green: #2d6a4f;
+      --green-soft: #e9f5ee;
+      --shadow: 0 10px 30px rgba(31, 36, 33, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: var(--warm);
+      transition: width 0.25s ease;
+      z-index: 100;
+    }
+
+    header {
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .header-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #21383f;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.75rem 3rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.22s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .pill.demo {
+      background: var(--warm-soft);
+      color: var(--warm);
+    }
+
+    .slide-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+      font-size: 1.02rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.1rem;
+      margin-top: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 780px) {
+      .slide { padding: 1.75rem 1.35rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.4rem; }
+    }
+
+    .box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .box h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.02rem;
+      color: var(--accent);
+    }
+
+    .box p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .callout {
+      margin-top: 1.25rem;
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.96rem;
+    }
+
+    .callout.green {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+    }
+
+    ul.clean {
+      margin: 0.75rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    ul.clean li {
+      margin-bottom: 0.6rem;
+      font-size: 1rem;
+    }
+
+    code {
+      background: var(--bg);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: var(--warm);
+    }
+
+    footer {
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .dots {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.2);
+    }
+
+    @media print {
+      header, footer, .progress-bar { display: none !important; }
+      body { background: #ffffff; }
+      main { display: block; padding: 0; }
+      .slide {
+        display: block !important;
+        box-shadow: none;
+        border: 1px solid #ccc;
+        page-break-after: always;
+        margin-bottom: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header>
+    <div class="header-title">Laboratorio Docenti — AI, GitHub &amp; Antigravity</div>
+    <div class="header-controls">
+      <button class="btn" id="prevBtn">← Precedente</button>
+      <button class="btn btn-primary" id="nextBtn">Successiva →</button>
+      <button class="btn" id="printBtn">Stampa / PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="slide-meta">
+        <span class="pill">Introduzione • 45 minuti</span>
+        <span class="slide-num">Slide 1 / 9</span>
+      </div>
+      <h1>AI, GitHub e Antigravity per le Discipline Umanistiche</h1>
+      <p class="lead">Come progettare attività didattiche con l'intelligenza artificiale usando strumenti aperti, ordinati e condivisibili — senza essere programmatori.</p>
+      <div class="grid-3">
+        <div class="box">
+          <h3>1. GitHub</h3>
+          <p>Per conservare, ordinare e condividere materiali didattici con la cronologia delle versioni.</p>
+        </div>
+        <div class="box">
+          <h3>2. I Canvas</h3>
+          <p>Tre schede visive per progettare lezioni, scrivere prompt sicuri e fissare regole etiche chiare.</p>
+        </div>
+        <div class="box">
+          <h3>3. Antigravity</h3>
+          <p>Un assistente AI che lavora dentro i file e trasforma le nostre idee in risorse pronte per la classe.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill">Parte 1 • Il contesto</span>
+        <span class="slide-num">Slide 2 / 9</span>
+      </div>
+      <h2>Perché parlare di questi strumenti ai docenti umanisti?</h2>
+      <p>Spesso l'AI viene presentata come una chat isolata in cui si fanno domande estemporanee. Il risultato, nella didattica quotidiana, è difficile da controllare, da riutilizzare l'anno successivo e da condividere con i colleghi di dipartimento.</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Il problema della "chat usa e getta"</h3>
+          <p>I prompt spariscono nella cronologia, non hanno una struttura didattica chiara e rischiano di generare risposte generiche o citazioni inventate.</p>
+        </div>
+        <div class="box">
+          <h3>La proposta del laboratorio</h3>
+          <p>Unire un metodo di progettazione (i <strong>Canvas</strong>), un archivio condiviso (<strong>GitHub</strong>) e un assistente operativo (<strong>Antigravity</strong>) per avere materiali stabili, verificabili e riutilizzabili.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Messaggio chiave:</strong> La tecnologia gestisce la struttura e la forma; il senso critico, la scelta delle fonti e la relazione educativa restano saldamente umani.
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill demo">Demo su GitHub • 10 min</span>
+        <span class="slide-num">Slide 3 / 9</span>
+      </div>
+      <h2>Cos'è GitHub, spiegato senza gergo tecnico</h2>
+      <p>Pensate a GitHub non come a uno strumento per informatici, ma come a una <strong>biblioteca condivisa dotata di macchina del tempo</strong>.</p>
+      <ul class="clean">
+        <li><strong>È un archivio ordinato:</strong> ogni progetto ha una copertina (<code>README.md</code>) e cartelle leggibili direttamente dal browser.</li>
+        <li><strong>Ha una memoria storica (<em>History</em>):</strong> ogni modifica resta registrata con data e autore. Proprio come le varianti di un testo filologico, si può sempre tornare indietro.</li>
+        <li><strong>Permette il riuso (<em>Fork / Copia</em>):</strong> qualsiasi collega può duplicare un repository di Storia o Letteratura e adattarlo alla propria classe senza rovinare l'originale.</li>
+        <li><strong>Pubblica pagine web gratis (<em>GitHub Pages</em>):</strong> un semplice file HTML diventa subito un sito da proiettare in aula.</li>
+      </ul>
+      <div class="callout">
+        <strong>Passiamo su GitHub:</strong> guardiamo dal vivo la struttura del repository, il <code>README.md</code> e la cronologia di un file.
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill">Parte 2 • Il metodo</span>
+        <span class="slide-num">Slide 4 / 9</span>
+      </div>
+      <h2>I 3 Canvas: progettare prima di chiedere all'AI</h2>
+      <p>Prima di aprire qualsiasi intelligenza artificiale, un buon Canvas aiuta il docente a mettere a fuoco <strong>cosa</strong> vuole ottenere e <strong>quali limiti</strong> imporre allo strumento.</p>
+      <div class="grid-3">
+        <div class="box">
+          <h3>1. AI Didattica Canvas</h3>
+          <p>Definisce l'obiettivo della lezione, cosa fa l'AI (es. tutor socratico), cosa resta allo studente e come verificare le fonti.</p>
+        </div>
+        <div class="box">
+          <h3>2. Prompt Canvas per Umanisti</h3>
+          <p>Struttura la richiesta: ruolo, classe, testo di partenza obbligatorio, formato dell'output e vincoli anti-invenzione.</p>
+        </div>
+        <div class="box">
+          <h3>3. Etica &amp; Valutazione</h3>
+          <p>Stabilisce il patto d'aula con gli studenti: cosa è consentito, come dichiarare l'uso dell'AI e come valutare il processo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill demo">Demo su GitHub Pages • 10 min</span>
+        <span class="slide-num">Slide 5 / 9</span>
+      </div>
+      <h2>I Canvas nella pratica: 3 materie umanistiche</h2>
+      <p>Nel repository abbiamo inserito una pagina HTML interattiva (<code>index.html</code>) che permette di compilare i Canvas dal vivo, stamparli in PDF e caricare subito tre esempi reali:</p>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Letteratura Italiana</h3>
+          <p><strong>Svevo (5ª Liceo):</strong> l'AI interpreta il "Dottor S." e sfida gli studenti su <em>La coscienza di Zeno</em>. Gli studenti devono rispondere citando righe esatte del romanzo.</p>
+        </div>
+        <div class="box">
+          <h3>Storia</h3>
+          <p><strong>Crisi del 1929 (5ª Sup.):</strong> l'AI confronta due articoli d'epoca forniti dal docente in una tabella, con il divieto assoluto di aggiungere dati esterni o inventare citazioni.</p>
+        </div>
+        <div class="box">
+          <h3>Lingue Straniere</h3>
+          <p><strong>Dialogo B1 (3ª Sup.):</strong> l'AI simula un interlocutore madrelingua senza interrompere, e alla fine lo studente sceglie 3 errori segnalati per correggerli sul quaderno.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Passiamo al browser:</strong> apriamo la pagina HTML dei Canvas e proviamo a caricare gli esempi dal vivo.
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill">Approfondimento • Etica</span>
+        <span class="slide-num">Slide 6 / 9</span>
+      </div>
+      <h2>Etica e Valutazione: dal divieto al patto d'aula</h2>
+      <p>Vietare l'AI in blocco non funziona e i rilevatori automatici generano molti falsi positivi. Il Canvas <strong>Etica &amp; Valutazione</strong> sposta l'attenzione sulla trasparenza e sul processo di apprendimento.</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Il Semaforo dell'AI</h3>
+          <p><strong>Verde:</strong> brainstorming e dialogo in lingua.<br>
+          <strong>Giallo:</strong> scalette o sintesi (se dichiarate).<br>
+          <strong>Rosso:</strong> far scrivere il tema o la traduzione finale all'AI.</p>
+        </div>
+        <div class="box">
+          <h3>Valutare il processo</h3>
+          <p>Non premiamo solo il testo perfetto: valutiamo la <strong>verifica delle fonti</strong>, gli errori dell'AI smascherati dallo studente e la breve <strong>dichiarazione d'uso</strong> finale.</p>
+        </div>
+      </div>
+      <div class="callout green">
+        <strong>Inclusione:</strong> per studenti con DSA, BES o L2, l'AI diventa uno strumento compensativo legittimo e dichiarato per ridurre le barriere linguistiche.
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill">Parte 3 • L'assistente operativo</span>
+        <span class="slide-num">Slide 7 / 9</span>
+      </div>
+      <h2>Cos'è Antigravity e perché è diverso da una chat</h2>
+      <p>Una chat tradizionale vede solo quello che incollate in quel momento. <strong>Antigravity</strong> lavora direttamente dentro la cartella del vostro progetto:</p>
+      <ul class="clean">
+        <li><strong>Legge i vostri file:</strong> conosce già i modelli di Canvas e lo stile che avete scelto.</li>
+        <li><strong>Crea e aggiorna risorse in autonomia:</strong> può scrivere un nuovo esempio in Markdown e allo stesso tempo aggiungerlo alla pagina HTML.</li>
+        <li><strong>Lavora in linguaggio naturale:</strong> non serve scrivere codice; basta spiegare l'obiettivo didattico come lo spieghereste a un collega.</li>
+      </ul>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill demo">Demo su Antigravity • 15 min</span>
+        <span class="slide-num">Slide 8 / 9</span>
+      </div>
+      <h2>Dimostrazione dal vivo con Antigravity</h2>
+      <p>Ora chiediamo ad Antigravity di lavorare sui file del repository che abbiamo appena visto su GitHub:</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Passo 1 — Creare una nuova attività</h3>
+          <p>Chiediamo di leggere il modello <code>01-ai-didattica-canvas.md</code> e generare un nuovo esempio per <strong>Filosofia (3ª Liceo, Mito della caverna di Platone)</strong>.</p>
+        </div>
+        <div class="box">
+          <h3>Passo 2 — Adattare per l'inclusione</h3>
+          <p>Chiediamo di aggiungere all'esempio di Storia del 1929 tre adattamenti pratici per studenti con <strong>DSA</strong> (mappe, lettura facilitata, consegna audio).</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Cosa osservare durante la demo:</strong> Antigravity non risponde con un semplice testo da copiare, ma crea e modifica direttamente i file pronti da salvare su GitHub.
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="slide-meta">
+        <span class="pill">Chiusura &amp; Q&amp;A • 10 min</span>
+        <span class="slide-num">Slide 9 / 9</span>
+      </div>
+      <h2>Cosa vi portate a casa da questo laboratorio</h2>
+      <p>Tutto il materiale mostrato oggi è aperto e pronto per essere adattato alle vostre classi:</p>
+      <ul class="clean">
+        <li><strong>Il repository su GitHub:</strong> potete consultarlo, scaricarlo o copiarlo (<em>Fork</em>) per il vostro dipartimento.</li>
+        <li><strong>La pagina web dei Canvas:</strong> usabile direttamente dal browser per progettare una lezione in 10 minuti o esportarla in PDF.</li>
+        <li><strong>Un metodo replicabile:</strong> partire sempre dall'obiettivo didattico, blindare le fonti e concordare regole chiare con gli studenti.</li>
+      </ul>
+      <div class="callout green">
+        <strong>Spazio alle domande:</strong> quali attività della vostra materia vorreste provare a trasformare in un Canvas?
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Usa le frecce <strong>←</strong> e <strong>→</strong> della tastiera per cambiare slide</span>
+    <div class="dots" id="dots"></div>
+    <span id="footerCounter">1 / 9</span>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const printBtn = document.getElementById("printBtn");
+    const progressBar = document.getElementById("progressBar");
+    const dotsContainer = document.getElementById("dots");
+    const footerCounter = document.getElementById("footerCounter");
+
+    let current = 0;
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("button");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.title = `Slide ${idx + 1}`;
+      dot.addEventListener("click", () => goTo(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll(".dot"));
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove("active");
+      dots[current].classList.remove("active");
+      current = index;
+      slides[current].classList.add("active");
+      dots[current].classList.add("active");
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      progressBar.style.width = ((current + 1) / slides.length) * 100 + "%";
+      footerCounter.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    prevBtn.addEventListener("click", () => goTo(current - 1));
+    nextBtn.addEventListener("click", () => goTo(current + 1));
+    printBtn.addEventListener("click", () => window.print());
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(current - 1);
+      }
+    });
+
+    goTo(0);
+  </script>
+</body>
+</html>
